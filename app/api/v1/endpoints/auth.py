@@ -56,3 +56,16 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
     Para acceder, el frontend debe enviar el Token JWT en el header.
     """
     return current_user
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    Elimina la cuenta y todo su contenido (publicaciones, likes, juntadas).
+    Requerido por las tiendas de aplicaciones.
+    """
+    await db.delete(current_user)
+    await db.commit()
