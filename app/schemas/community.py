@@ -6,11 +6,31 @@ from pydantic import BaseModel, Field, model_validator
 
 KINDS = ("general", "juntada")
 PLANS = ("fiesta", "cine", "futbol", "videojuegos", "otro")
+ROOM_CATEGORIES = ("partidos", "fichajes", "torneos", "plantel", "elecciones", "general")
+
+
+class RoomCreate(BaseModel):
+    name: str = Field(..., min_length=3, max_length=80)
+    description: Optional[str] = Field(None, max_length=200)
+    category: str = Field("general", max_length=30)
+
+
+class RoomResponse(BaseModel):
+    id: int
+    name: str
+    description: Optional[str] = None
+    category: str
+    posts_count: int
+    created_by: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
 
 
 class CommunityPostBase(BaseModel):
     body: str = Field(..., min_length=2, max_length=500)
     kind: str = Field("general", max_length=20)
+    room_id: Optional[int] = Field(None, gt=0)
 
     # Datos de la juntada
     plan: Optional[str] = Field(None, max_length=30)

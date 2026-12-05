@@ -20,6 +20,26 @@ if TYPE_CHECKING:
     from app.models.user import User
 
 
+class CommunityRoom(Base):
+    """Sala de debate creada por un hincha (partidos, elecciones, torneos...)."""
+
+    __tablename__ = "community_rooms"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(80), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    category: Mapped[str] = mapped_column(
+        String(30), default="general", nullable=False
+    )
+    created_by: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    posts_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class CommunityPost(Base):
     """Publicación del muro de la comunidad (La Tribuna)."""
 
@@ -29,8 +49,13 @@ class CommunityPost(Base):
     author_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
     )
+    room_id: Mapped[int | None] = mapped_column(
+        ForeignKey("community_rooms.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
     body: Mapped[str] = mapped_column(Text, nullable=False)
-    # "general" o "fiesta" (previa del partido)
+    # "general" o "juntada" (previa del partido)
     kind: Mapped[str] = mapped_column(
         String(20), default="general", nullable=False
     )

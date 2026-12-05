@@ -20,6 +20,8 @@ from app.schemas.community import (
     LikeResponse,
     ReportCreate,
     ReportResponse,
+    RoomCreate,
+    RoomResponse,
 )
 from app.services import community_service
 
@@ -29,6 +31,7 @@ router = APIRouter()
 @router.get("/posts", response_model=CommunityListResponse)
 async def list_posts(
     kind: Optional[str] = Query(None, max_length=20),
+    room_id: Optional[int] = Query(None, gt=0),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: AsyncSession = Depends(get_db),
@@ -36,7 +39,7 @@ async def list_posts(
 ):
     """Muro de la comunidad. **Público** (si hay token, marca los likes propios)."""
     total, items = await community_service.list_posts(
-        db, kind=kind, limit=limit, offset=offset
+        db, kind=kind, room_id=room_id, limit=limit, offset=offset
     )
 
     ids = [p.id for p in items]
@@ -70,7 +73,42 @@ async def create_post(
     current_user: User = Depends(get_current_user),
 ):
     """Publica en La Tribuna. **Requiere login.**"""
-    return await community_service.create_post(db, payload, current_user.id)
+    try:
+        return await community_service.create_post(db, payload, current_user.id)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+        )
+
+
+@router.get("/rooms", response_model=list[RoomResponse])
+async def list_rooms(db: AsyncSession = Depends(get_db)):
+    """Salas de debate de la comunidad. **Público.**"""
+    return await community_service.list_rooms(db)
+
+
+@router.post(
+    "/rooms", response_model=RoomResponse, status_code=status.HTTP_201_CREATED
+)
+async def create_room(
+    payload: RoomCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Crea una sala de debate. **Requiere login.**"""
+    return await community_service.create_room(db, payload, current_user.id)
+
+
+@router.get("/rooms/{room_id}", response_model=RoomResponse)
+async def get_room(room_id: int, db: AsyncSession = Depends(get_db)):
+    """Detalle de una sala. **Público.**"""
+    room = await community_service.get_room(db, room_id)
+    if room is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Sala {room_id} no encontrada.",
+        )
+    return room
 
 
 @router.post("/posts/{post_id}/like", response_model=LikeResponse)

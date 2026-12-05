@@ -5,20 +5,23 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models.community import CommunityLike, CommunityPost
-from app.schemas.community import CommunityPostCreate
+from app.models.community import CommunityLike, CommunityPost, CommunityRoom
+from app.schemas.community import CommunityPostCreate, RoomCreate
 
 
 async def list_posts(
     session: AsyncSession,
     *,
     kind: str | None = None,
+    room_id: int | None = None,
     limit: int = 20,
     offset: int = 0,
 ) -> tuple[int, Sequence[CommunityPost]]:
     filters = [CommunityPost.is_hidden.is_(False)]
     if kind:
         filters.append(CommunityPost.kind == kind)
+    if room_id is not None:
+        filters.append(CommunityPost.room_id == room_id)
 
     total_stmt = select(func.count()).select_from(CommunityPost)
     stmt = (
@@ -41,6 +44,13 @@ async def create_post(
     session: AsyncSession, payload: CommunityPostCreate, author_id: int
 ) -> CommunityPost:
     post = CommunityPost(**payload.model_dump(), author_id=author_id)
+
+    if payload.room_id is not None:
+        room = await get_room(session, payload.room_id)
+        if room is None:
+            raise ValueError(f"Sala {payload.room_id} inexistente")
+        room.posts_count = (room.posts_count or 0) + 1
+
     session.add(post)
     await session.commit()
     stmt = (
@@ -97,6 +107,30 @@ async def liked_ids(
         )
     )
     return {row[0] for row in rows}
+
+
+async def list_rooms(session: AsyncSession) -> Sequence[CommunityRoom]:
+    stmt = (
+        select(CommunityRoom)
+        .order_by(CommunityRoom.posts_count.desc(), CommunityRoom.created_at.desc())
+        .limit(50)
+    )
+    return (await session.execute(stmt)).scalars().all()
+
+
+async def get_room(session: AsyncSession, room_id: int) -> CommunityRoom | None:
+    stmt = select(CommunityRoom).where(CommunityRoom.id == room_id)
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def create_room(
+    session: AsyncSession, payload: RoomCreate, user_id: int
+) -> CommunityRoom:
+    room = CommunityRoom(**payload.model_dump(), created_by=user_id)
+    session.add(room)
+    await session.commit()
+    await session.refresh(room)
+    return room
 
 
 async def delete_post(session: AsyncSession, post: CommunityPost) -> None:
