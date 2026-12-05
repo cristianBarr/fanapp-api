@@ -11,6 +11,29 @@ from app.models.user import User
 # Esta línea le dice a FastAPI que busque el token en el header "Authorization: Bearer <token>"
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
+# Igual, pero sin exigir token: si no viene, devuelve None.
+oauth2_scheme_optional = OAuth2PasswordBearer(
+    tokenUrl="/api/v1/auth/login", auto_error=False
+)
+
+
+async def get_current_user_optional(
+    token: str | None = Depends(oauth2_scheme_optional),
+    db: AsyncSession = Depends(get_db),
+) -> User | None:
+    if not token:
+        return None
+    user_id_str = decode_access_token(token)
+    if user_id_str is None:
+        return None
+    try:
+        user_id = int(user_id_str)
+    except ValueError:
+        return None
+    return (
+        await db.execute(select(User).where(User.id == user_id))
+    ).scalars().first()
+
 
 async def get_current_user(
     token: str = Depends(oauth2_scheme),

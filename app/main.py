@@ -1,6 +1,7 @@
 # app/main.py
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.api import api_router  # <-- NUEVO: Importamos nuestro enrutador
 
 # Creamos la instancia principal de la aplicación.
@@ -10,6 +11,15 @@ app = FastAPI(
     title="FanApp API",
     description="Backend oficial para la app móvil del Ciclón. ¡Vamos San Lorenzo!",
     version="0.1.0"
+)
+
+# CORS: permite que la app Flutter web (localhost) consuma la API en desarrollo.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # <-- NUEVO: Conectamos las rutas de la versión 1 con el prefijo /api/v1
