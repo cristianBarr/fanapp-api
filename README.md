@@ -1,7 +1,7 @@
 # 🏉 FanApp API — San Lorenzo
 
 Backend de la app para hinchas de **San Lorenzo de Almagro**. API REST en FastAPI con
-autenticación JWT, PostgreSQL, MongoDB y Redis, lista para desplegar en contenedores.
+autenticación JWT, PostgreSQL, lista para desplegar en contenedores.
 
 > Proyecto personal / portfolio. **No es una app oficial del club.**
 
@@ -13,8 +13,6 @@ autenticación JWT, PostgreSQL, MongoDB y Redis, lista para desplegar en contene
 | Framework | FastAPI + Uvicorn |
 | ORM | SQLAlchemy 2 (async) + Alembic |
 | Base de datos | PostgreSQL 15 |
-| Documentos / chat | MongoDB 6 |
-| Caché | Redis 7 |
 | Auth | JWT (PyJWT) + bcrypt |
 | Contenedores | Docker + Docker Compose |
 
@@ -59,7 +57,7 @@ Documentación interactiva: http://127.0.0.1:8000/docs
 
 ## Variables de entorno
 
-`POSTGRES_*`, `MONGO_*`, `REDIS_*`, `SECRET_KEY`, `ALGORITHM`,
+`POSTGRES_*`, `SECRET_KEY`, `ALGORITHM`,
 `ACCESS_TOKEN_EXPIRE_MINUTES`. Ver `.env.example`.
 
 ## Endpoints
@@ -93,7 +91,6 @@ pytest -q
 - [x] Tabla de posiciones
 - [x] Plantel
 - [ ] Notificaciones push
-- [ ] Caché Redis en lecturas
 - [ ] Deploy en GCP
 
 ## Licencia

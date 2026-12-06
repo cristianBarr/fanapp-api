@@ -1,9 +1,18 @@
-# docker-compose.yml
-
-version: '3.8'
+# docker-compose.yml — entorno de desarrollo de FanApp API
+#
+# Solo Postgres. La API NO está acá a propósito: en desarrollo conviene correrla
+# con `uvicorn --reload` (recarga al guardar) en vez de reconstruir una imagen
+# por cada cambio.
+#
+# Para producción está deploy/docker-compose.prod.yml, que sí incluye la API y
+# Caddy con HTTPS.
+#
+# Uso:
+#   docker compose up -d          # levanta la base
+#   docker compose ps             # ver el estado
+#   docker compose down           # la baja (los datos quedan en el volumen)
 
 services:
-  # 1. PostgreSQL: Nuestra base de datos principal (usuarios, partidos, posts)
   postgres:
     image: postgres:15-alpine
     container_name: fanapp_postgres
@@ -16,29 +25,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  # 2. MongoDB: Para historial de chat, logs y datos no estructurados
-  mongodb:
-    image: mongo:6.0
-    container_name: fanapp_mongodb
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: fanapp_mongo
-      MONGO_INITDB_ROOT_PASSWORD: fanapp_mongo_password
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
-
-  # 3. Redis: Para caché y sesiones rápidas
-  redis:
-    image: redis:7-alpine
-    container_name: fanapp_redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-
-# Volúmenes para que los datos no se borren si apagás los contenedores
 volumes:
+  # Si borrás este volumen, se pierden los datos (y hay que volver a correr
+  # alembic upgrade head + scripts/seed_content.py).
   postgres_data:
-  mongodb_data:
-  redis_data:

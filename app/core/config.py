@@ -85,15 +85,6 @@ class Settings(BaseSettings):
     POSTGRES_HOST: str = Field(default="localhost")
     POSTGRES_PORT: int = Field(default=5432)
 
-    # MongoDB y Redis todavía NO se usan (no hay driver en requirements.txt).
-    # Quedan opcionales para no obligar a configurarlas en el deploy.
-    MONGO_USER: str = Field(default="fanapp_mongo")
-    MONGO_PASSWORD: str = Field(default="fanapp_mongo_password")
-    MONGO_HOST: str = Field(default="localhost")
-    MONGO_PORT: int = Field(default=27017)
-    REDIS_HOST: str = Field(default="localhost")
-    REDIS_PORT: int = Field(default=6379)
-
     # JWT
     SECRET_KEY: str
     ALGORITHM: str = Field(default="HS256")
