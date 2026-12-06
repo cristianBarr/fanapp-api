@@ -1,8 +1,13 @@
 # app/main.py
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.api.v1.api import api_router  # <-- NUEVO: Importamos nuestro enrutador
+from app.core.config import settings
+from app.db.session import get_db
 
 # Creamos la instancia principal de la aplicación.
 # Los parámetros title, description y version son opcionales, 
@@ -13,10 +18,13 @@ app = FastAPI(
     version="0.1.0"
 )
 
-# CORS: permite que la app Flutter web (localhost) consuma la API en desarrollo.
+# CORS: en desarrollo acepta cualquier origen ("*"); en producción se limita a
+# los dominios de la variable CORS_ORIGINS (separados por coma).
+# Nota: allow_credentials tiene que ser False cuando el origen es "*", porque
+# los navegadores rechazan la combinación.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -38,3 +46,20 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+
+# Health check profundo: además de estar vivo, comprueba que Postgres responde.
+# Es el que hay que mirar después de un deploy. Devuelve 503 si la base no
+# contesta, para que el hosting no lo cuente como servicio sano.
+# Ojo: "/health" a secas NO toca la base, así que responde 200 aunque Postgres
+# esté caído; por eso existe este.
+@app.get("/health/db")
+async def health_db(db: AsyncSession = Depends(get_db)):
+    try:
+        await db.execute(text("SELECT 1"))
+    except Exception as exc:  # noqa: BLE001 - queremos ver el error real
+        raise HTTPException(
+            status_code=503,
+            detail=f"database: {type(exc).__name__}: {exc}",
+        ) from exc
+    return {"status": "ok", "database": "ok"}

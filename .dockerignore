@@ -1,0 +1,22 @@
+# .dockerignore — qué NO se manda al contexto de build
+# Sin esto, la imagen se arma copiando .git, entornos locales y cachés.
+
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.pyc
+.pytest_cache/
+pytest-cache-files-*/
+
+tests/
+deploy/
+DEPLOY.md
+render.yaml
+pytest.ini
+
+*.md
+!README.md

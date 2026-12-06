@@ -1,0 +1,46 @@
+# render.yaml — Blueprint de Render para FanApp API
+#
+# Uso: en Render → New → Blueprint → elegir el repo cristianBarr/fanapp-api.
+# Render lee este archivo y crea el servicio web + la base en un solo paso.
+#
+# Si el panel rechaza `runtime: docker`, en versiones viejas del esquema ese
+# campo se llama `env: docker`. Es el único cambio.
+
+databases:
+  - name: cuervos-db
+    databaseName: cuervos
+    user: cuervos
+    plan: free
+    region: oregon
+
+services:
+  - type: web
+    name: cuervos-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    # El dominio propio, no la URL de Render. La app apunta acá (AppConfig),
+    # así que si mañana la API se muda a un VPS alcanza con cambiar el DNS:
+    # no hay que recompilar ni republicar el AAB.
+    domains:
+      - api.cuervos.app
+    # Health check profundo: si Postgres no responde, Render no marca el
+    # servicio como sano y no le manda tráfico.
+    healthCheckPath: /health/db
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      # Render genera una clave aleatoria y la guarda: nunca va al repo.
+      - key: SECRET_KEY
+        generateValue: true
+      # Cadena de conexión interna de la base de arriba. Render la inyecta y,
+      # si cambia (por ejemplo al recrear la base), se actualiza sola.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cuervos-db
+          property: connectionString
+      # Orígenes permitidos para la versión web/PWA. La app nativa no usa CORS,
+      # pero la web sí: si falta el dominio, el navegador bloquea las llamadas.
+      - key: CORS_ORIGINS
+        value: "https://cuervos.app,https://www.cuervos.app"

@@ -1,0 +1,12 @@
+# Caddyfile — HTTPS automático para la API
+#
+# Caddy pide y renueva el certificado de Let's Encrypt solo, sin cron ni
+# certbot. Por eso está acá en lugar de nginx: menos piezas que se puedan
+# romper en silencio a los 90 días.
+#
+# Para agregar otro nombre (por ejemplo el apex), sumar otra línea en la lista.
+
+api.cuervos.app {
+	encode zstd gzip
+	reverse_proxy api:8000
+}

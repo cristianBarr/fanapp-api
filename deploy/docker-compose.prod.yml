@@ -1,0 +1,72 @@
+# deploy/docker-compose.prod.yml — FanApp API en un VPS (DonWeb u otro)
+#
+# Alternativa a Render. Todo en una máquina: Postgres, la API y Caddy haciendo
+# de reverse proxy con HTTPS automático.
+#
+# Uso (desde la carpeta deploy/):
+#   cp .env.prod.example .env    # y completar
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Antes: el registro DNS A de api.cuervos.app tiene que apuntar a la IP del VPS
+# y los puertos 80 y 443 tienen que estar abiertos (Caddy necesita el 80 para
+# validar el certificado de Let's Encrypt).
+
+services:
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # El doble $$ es para que compose no interpole: lo expande el shell del
+      # contenedor, con las variables de Postgres.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Ojo: NO se publica el 5432. La base solo se habla por la red interna de
+    # Docker; si la expusiéramos, quedaría abierta a internet.
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        # No arranca hasta que Postgres acepta conexiones: si no, las
+        # migraciones del arranque fallan y el contenedor entra en loop.
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      SECRET_KEY: ${SECRET_KEY}
+      # host "db" = nombre del servicio de arriba (DNS interno de Docker).
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://cuervos.app,https://www.cuervos.app}
+      PORT: "8000"
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Acá Caddy guarda los certificados. Si se pierde, los vuelve a pedir y
+      # Let's Encrypt tiene límite de intentos: por eso el volumen.
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

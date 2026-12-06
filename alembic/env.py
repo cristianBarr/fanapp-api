@@ -23,10 +23,14 @@ if config.config_file_name is not None:
 # Metadata de nuestros modelos
 target_metadata = Base.metadata
 
-# Seteamos la URL de la base de datos dinámicamente usando nuestro .env
+# Seteamos la URL de la base de datos dinámicamente. Usamos la misma propiedad
+# que la app (app/db/session.py) para que migraciones y runtime nunca apunten a
+# bases distintas.
+# Ojo: set_main_option hace interpolación de configparser, así que un "%" en la
+# password rompería; hay que escaparlo.
 config.set_main_option(
-    "sqlalchemy.url", 
-    f"postgresql+asyncpg://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}@{settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}"
+    "sqlalchemy.url",
+    settings.async_database_url.replace("%", "%%"),
 )
 
 def run_migrations_offline() -> None:

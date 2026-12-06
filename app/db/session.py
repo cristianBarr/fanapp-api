@@ -2,16 +2,22 @@
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 from app.core.config import settings
 
-# 1. Construimos la URL de conexión usando las variables de nuestro .env
-# Usamos "postgresql+asyncpg" para indicar que queremos la versión asíncrona.
-DATABASE_URL = (
-    f"postgresql+asyncpg://{settings.POSTGRES_USER}:{settings.POSTGRES_PASSWORD}"
-    f"@{settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}/{settings.POSTGRES_DB}"
-)
+# 1. La URL de conexión sale de config.py, que sabe resolver las dos formas de
+#    configurar Postgres (DATABASE_URL del hosting o las POSTGRES_* del docker
+#    compose local) y traducir los parámetros de SSL que asyncpg no entiende.
+#    Usamos "postgresql+asyncpg" para indicar que queremos la versión asíncrona.
+DATABASE_URL = settings.async_database_url
 
 # 2. Creamos el "Motor" (Engine). Es el encargado de manejar las conexiones.
-engine = create_async_engine(DATABASE_URL, echo=True) 
-# (echo=True hace que en la terminal veamos las consultas SQL que se ejecutan, ideal para debuggear).
+#    - echo: muestra el SQL. En local ayuda, en producción es ruido y costo.
+#    - pool_pre_ping: antes de usar una conexión del pool hace un ping. Los
+#      Postgres gestionados (Render, Neon) cierran conexiones ociosas y sin
+#      esto el primer request después de un rato falla con "connection closed".
+engine = create_async_engine(
+    DATABASE_URL,
+    echo=settings.SQL_ECHO,
+    pool_pre_ping=True,
+)
 
 # 3. Creamos el "Creador de Sesiones". Cada petición HTTP tendrá su propia sesión.
 AsyncSessionLocal = async_sessionmaker(
