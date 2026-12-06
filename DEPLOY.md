@@ -80,6 +80,20 @@ python scripts\make_superuser.py
 > El usuario de San Lorenzo tiene que quedar con `id = 1`: la app usa
 > `AppConfig.sanLorenzoTeamId`.
 
+### Cuenta demo para los revisores de Play
+
+La app pide login para La Tribuna. Si el revisor no puede entrar, rechaza la
+app por "acceso restringido". Después del deploy hay que:
+
+1. Crear la cuenta de prueba en la base de producción:
+   `test@fanapp.com.ar` / `secreto123` (los datos están en
+   `docs/FICHA-PLAY-STORE.md`).
+2. Probarla desde el celular: login, publicar en La Tribuna, cerrar sesión.
+3. Cargarla en Play Console → **Configuración de la app → Acceso a la app**, con
+   el texto "La comunidad requiere cuenta. Usá estas credenciales de prueba".
+4. Verificar que la cuenta **no** sea admin: si el revisor puede borrar cosas,
+   mejor que no.
+
 ## 5. Apuntar la app
 
 **No hay que tocar código ni pasar flags**: `AppConfig.apiBaseUrl` ya tiene
