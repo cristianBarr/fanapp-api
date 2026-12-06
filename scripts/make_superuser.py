@@ -1,28 +1,71 @@
-# scripts/make_superuser.py
+#!/usr/bin/env python3
+"""Convierte a un usuario en superusuario (o le saca el permiso).
+
+El usuario tiene que existir antes: se registra desde la app o con
+`POST /api/v1/auth/register`.
+
+Uso (desde la raíz del repo fanapp-api):
+
+    python scripts/make_superuser.py --email admin@fanapp.com
+    python scripts/make_superuser.py --email otro@mail.com --revoke
+
+En producción se corre igual, con las variables de entorno del servidor.
+"""
+
+from __future__ import annotations
+
+import argparse
 import asyncio
-from sqlalchemy import select, update
+import sys
+from pathlib import Path
 
-from app.db.session import AsyncSessionLocal
-from app.models.user import User
+RAIZ = Path(__file__).resolve().parent.parent
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+from sqlalchemy import select  # noqa: E402
+from sqlalchemy import update  # noqa: E402
+
+from app.db.session import AsyncSessionLocal  # noqa: E402
+from app.models.user import User  # noqa: E402
 
 
-async def main() -> None:
-    email = "admin@fanapp.com"
-
+async def cambiar(email: str, valor: bool) -> int:
     async with AsyncSessionLocal() as session:
-        result = await session.execute(select(User).where(User.email == email))
-        user = result.scalar_one_or_none()
+        usuario = (
+            await session.execute(select(User).where(User.email == email))
+        ).scalar_one_or_none()
 
-        if user is None:
-            print(f"❌ No existe usuario con email {email}. Registralo primero en /docs.")
-            return
+        if usuario is None:
+            print(f"No existe un usuario con email {email}.", file=sys.stderr)
+            print("Registralo primero desde la app o con "
+                  "POST /api/v1/auth/register.", file=sys.stderr)
+            return 1
 
         await session.execute(
-            update(User).where(User.email == email).values(is_superuser=True)
+            update(User).where(User.email == email).values(is_superuser=valor)
         )
         await session.commit()
-        print(f"✅ {email} ahora es superusuario (id={user.id}).")
+
+        accion = "ahora es superusuario" if valor else "ya no es superusuario"
+        print(f"{email} {accion} (id={usuario.id}).")
+        return 0
+
+
+def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (AttributeError, OSError):
+        pass
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--email", required=True, help="Email del usuario")
+    parser.add_argument("--revoke", action="store_true",
+                        help="Le saca el permiso en vez de darlo")
+    args = parser.parse_args()
+
+    return asyncio.run(cambiar(args.email, not args.revoke))
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    raise SystemExit(main())

@@ -1,0 +1,84 @@
+{
+  "_comentario": "Contenido de Cuervos. Se carga con scripts/seed_content.py. Es idempotente: si lo corrés dos veces, actualiza en vez de duplicar. Los datos de abajo son EJEMPLO: reemplazalos antes del lanzamiento.",
+
+  "teams": [
+    { "name": "San Lorenzo", "short_name": "CASLA" },
+    { "name": "Huracán", "short_name": "HUR" },
+    { "name": "Boca Juniors", "short_name": "CABJ" },
+    { "name": "River Plate", "short_name": "CARP" },
+    { "name": "Independiente", "short_name": "IND" }
+  ],
+
+  "matches": [
+    {
+      "_nota": "EJEMPLO. Reemplazar por el próximo partido real.",
+      "home_team": "San Lorenzo",
+      "away_team": "Huracán",
+      "match_date": "2026-12-13T21:30:00Z",
+      "stadium": "Nuevo Gasómetro",
+      "competition": "Liga Profesional",
+      "status": "scheduled",
+      "home_score": 0,
+      "away_score": 0
+    },
+    {
+      "_nota": "EJEMPLO de partido terminado (es el que alimenta 'últimos resultados').",
+      "home_team": "San Lorenzo",
+      "away_team": "Boca Juniors",
+      "match_date": "2026-12-06T19:00:00Z",
+      "stadium": "Nuevo Gasómetro",
+      "competition": "Liga Profesional",
+      "status": "finished",
+      "home_score": 2,
+      "away_score": 1
+    }
+  ],
+
+  "standings": [
+    { "team": "San Lorenzo", "position": 1, "played": 15, "won": 9, "drawn": 4, "lost": 2, "goals_for": 24, "goals_against": 12 },
+    { "team": "Huracán", "position": 2, "played": 15, "won": 8, "drawn": 5, "lost": 2, "goals_for": 22, "goals_against": 14 },
+    { "team": "Boca Juniors", "position": 3, "played": 15, "won": 7, "drawn": 6, "lost": 2, "goals_for": 20, "goals_against": 13 },
+    { "team": "River Plate", "position": 4, "played": 15, "won": 7, "drawn": 4, "lost": 4, "goals_for": 19, "goals_against": 16 },
+    { "team": "Independiente", "position": 5, "played": 15, "won": 6, "drawn": 5, "lost": 4, "goals_for": 17, "goals_against": 15 }
+  ],
+
+  "news": [
+    {
+      "title": "San Lorenzo se prepara para el clásico",
+      "summary": "El Ciclón quiere volver a la victoria en el Nuevo Gasómetro.",
+      "body": "El plantel entrenó a puertas abiertas y el técnico confirmó que repetiría el mismo once del último partido.",
+      "category": "club",
+      "published_at": "2026-12-05T18:00:00Z"
+    },
+    {
+      "title": "La Reserva goleó 3-0",
+      "summary": "Los juveniles siguen sumando minutos y goles.",
+      "body": "Gran partido de los pibes, que quedaron punteros de su zona a falta de dos fechas.",
+      "category": "reserva",
+      "published_at": "2026-12-04T15:30:00Z"
+    },
+    {
+      "title": "Entradas para el clásico: cómo comprar",
+      "summary": "Ya está abierta la venta para socios y no socios.",
+      "body": "La venta es online a través del sitio del club. Los socios tienen descuento y prioridad hasta el jueves.",
+      "category": "institucional",
+      "published_at": "2026-12-03T12:00:00Z"
+    }
+  ],
+
+  "players": [
+    { "_nota": "EJEMPLO. El plantel cambia seguido: cargá solo los que quieras mostrar.", "team": "San Lorenzo", "name": "Jugador de Ejemplo", "position": "FW", "shirt_number": 9 }
+  ],
+
+  "sponsors": [
+    {
+      "_nota": "EJEMPLO. El auspiciante real se carga acá cuando lo tengas.",
+      "name": "Panadería Boedo",
+      "tagline": "El pan de la previa",
+      "cta_label": "Ver más",
+      "cta_url": null,
+      "weight": 1,
+      "is_active": true
+    }
+  ]
+}

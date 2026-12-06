@@ -12,10 +12,17 @@ from app.db.session import get_db
 # Creamos la instancia principal de la aplicación.
 # Los parámetros title, description y version son opcionales, 
 # pero hacen que la documentación automática se vea profesional.
+#
+# En producción la documentación automática se apaga: /docs le muestra a
+# cualquiera todos los endpoints y ya no hace falta para cargar contenido (eso
+# lo hace scripts/seed_content.py). En local sigue prendida.
 app = FastAPI(
     title="FanApp API",
     description="Backend oficial para la app móvil del Ciclón. ¡Vamos San Lorenzo!",
-    version="0.1.0"
+    version="0.1.0",
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
+    openapi_url=None if settings.is_production else "/openapi.json",
 )
 
 # CORS: en desarrollo acepta cualquier origen ("*"); en producción se limita a

@@ -57,28 +57,40 @@ Reemplazá `<url>` por la que te da Render (tipo `https://cuervos-api.onrender.c
 # 1. vivo (no toca la base)
 curl.exe -s https://<url>/health
 
-# 2. vivo Y con base (esto es lo que importa)
+# 2. vivo Y con base (esto que importa)
 curl.exe -s https://<url>/health/db
 
-# 3. documentación interactiva
-start https://<url>/docs
+# 3. la app pegándole a la API
+curl.exe -s https://<url>/api/v1/community/posts
 ```
 
 La respuesta de `/health/db` tiene que ser `{"status":"ok","database":"ok"}`.
 Si devuelve 503, el detalle dice si fue DNS, credenciales o SSL.
 
+> **La documentación interactiva (`/docs`) está apagada en producción.** En
+> local sigue en `http://127.0.0.1:8000/docs`. En producción no: mostraba todos
+> los endpoints a cualquiera y el contenido se carga con un script.
+
 ## 4. Cargar los datos iniciales
 
-Las tablas las crea Alembic solo. Los datos (equipos, partidos, auspiciantes) no.
-Desde **Shell** en el panel de Render, o localmente apuntando a la base pública:
+Las tablas las crea Alembic solo. Los datos no.
 
 ```powershell
-python scripts\seed_teams.py
-python scripts\make_superuser.py
+# Contenido: equipos, partidos, tabla, noticias, plantel y auspiciantes.
+# Es idempotente: correrlo dos veces actualiza, no duplica.
+python scripts\seed_content.py --dry-run   # primero, para ver qué cambiaría
+python scripts\seed_content.py
+
+# El usuario admin (tiene que estar registrado antes desde la app)
+python scripts\make_superuser.py --email admin@fanapp.com
 ```
 
+Se edita `scripts/content.json` y se vuelve a correr. En producción, igual:
+desde la Shell del panel o localmente con la `DATABASE_URL` pública en el `.env`.
+
 > El usuario de San Lorenzo tiene que quedar con `id = 1`: la app usa
-> `AppConfig.sanLorenzoTeamId`.
+> `AppConfig.sanLorenzoTeamId`. Como `seed_content.py` crea los equipos en el
+> orden del JSON, **San Lorenzo tiene que ser el primero de la lista**.
 
 ### Cuenta demo para los revisores de Play
 
