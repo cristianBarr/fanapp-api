@@ -212,6 +212,42 @@ que fallan calladas a los 90 días. Para una sola API no hay motivo para eso.
 
 ---
 
+## Probar la imagen en tu PC antes de subirla
+
+La imagen es la misma que va a correr en el VPS. Conviene validarla antes de
+pagar el hosting: si el `Dockerfile` tiene un error, mejor descubrirlo acá.
+
+```powershell
+# 1. Construir (con el Postgres local ya levantado: docker compose up -d)
+docker build -t cuervos-api:local .
+
+# 2. Correr en modo producción, apuntando al Postgres del host
+docker run --rm -p 8004:8000 `
+  -e ENVIRONMENT=production `
+  -e SECRET_KEY=clave-de-prueba-con-mas-de-32-caracteres `
+  -e DATABASE_URL=postgresql://fanapp_user:fanapp_password@host.docker.internal:5432/fanapp_db `
+  cuervos-api:local
+```
+
+`host.docker.internal` es la forma de llegar a la PC desde adentro del
+contenedor (Docker Desktop en Windows).
+
+Qué tiene que pasar:
+
+| Ruta | Resultado esperado |
+|---|---|
+| `/health/db` | `200` con `{"status":"ok","database":"ok"}` |
+| `/docs` | **`404`** — en producción la documentación está apagada |
+| `/api/v1/matches` | `200` con los partidos que cargaste |
+
+En el arranque, el log tiene que mostrar la línea de `alembic` (corre las
+migraciones) y después `Uvicorn running on http://0.0.0.0:8000`.
+
+> **Verificado el 6/12/2026**: imagen construida (572 MB), migraciones
+> aplicadas, `/health/db` en 200 y `/docs` en 404.
+
+---
+
 ## Costos y trampas del plan free de Render
 
 | Tema | Qué pasa | Qué hacer |
