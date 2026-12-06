@@ -25,12 +25,19 @@ lo que destraba el AAB de Cuervos.
 
 ## 1. Pushear el código
 
-La API está 3 commits adelante de `origin/main`. Sin esto, Render no ve nada.
+**Ya está pusheado** (6/12, commit `37214b1`). El remoto tiene todo, así que
+Render puede leer el repo.
+
+Cuando hagas cambios nuevos, antes de desplegar:
 
 ```powershell
 cd projects\fanapp-api-main
 git push origin main
 ```
+
+> Si el push pide credenciales, las toma del Administrador de credenciales de
+> Windows (Git Credential Manager). Si el token venció, se renueva desde
+> VS Code → *Sign in with GitHub*.
 
 ## 2. Crear el servicio
 
